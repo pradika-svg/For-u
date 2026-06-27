@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Adventure For You</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pineTree: '#202808',
+                        kombuGreen: '#33432B',
+                        dingley: '#6A784D',
+                        brandy: '#DEC59E',
+                        paleCopper: '#C4866D',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Mengunci tampilan agar selalu landscape dan mencegah scroll global */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+        }
+        
+        .bg-custom {
+            background-image: url('https://files.catbox.moe/0v72j9.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Animasi 3D Flip Buku Manual */
+        .book-container {
+            perspective: 1500px;
+        }
+        .book {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .page {
+            position: absolute;
+            width: 400px;
+            height: 500px;
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 1;
+        }
+        .page-front, .page-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+        .page-back {
+            transform: rotateY(180deg);
+        }
+        /* Kelas saat halaman dibalik ke kiri */
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Custom Scrollbar untuk Love Letter */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #202808;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #C4866D;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-custom flex items-center justify-center relative select-none">
+
+    <!-- AUDIO PLAYER (BACKSOUND) -->
+    <audio id="backsound" loop src="https://files.catbox.moe/ttwobb.flac"></audio>
+    <div class="absolute top-4 right-4 z-50">
+        <button id="musicBtn" onclick="toggleMusic()" class="bg-kombuGreen hover:bg-dingley text-brandy px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-dingley transition-all text-sm">
+            <span>🎵</span> <span id="musicText">Putar Musik</span>
+        </button>
+    </div>
+
+    <!-- STAGE 1: POPUP INPUT NAMA -->
+    <div id="stageName" class="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-40 transition-all duration-500 scale-100">
+        <div class="bg-pineTree border-2 border-paleCopper p-8 rounded-2xl shadow-2xl max-w-md w-full text-center mx-4 transform animate-[bounce_1s_ease-in-out_1]">
+            <h1 class="text-2xl text-brandy font-bold mb-2">Hello, Beautiful ✨</h1>
+            <p class="text-brandy/80 text-sm mb-6">Sebelum kita mulai, boleh tahu siapa nama kamu?</p>
+            <input type="text" id="inputName" placeholder="Tulis namamu di sini..." class="w-full bg-brandy text-pineTree font-semibold px-4 py-3 rounded-xl outline-none border-2 border-dingley focus:border-paleCopper text-center mb-6 placeholder-pineTree/50">
+            <button onclick="submitName()" class="w-full bg-paleCopper hover:bg-dingley text-pineTree font-bold py-3 rounded-xl transition-all shadow-md transform active:scale-95">
+                Kirim ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- STAGE 2: MENU UTAMA (2 KOTAK HADIAH) -->
+    <div id="stageMenu" class="hidden flex-col items-center justify-center text-center z-30">
+        <h2 id="welcomeText" class="text-3xl font-bold text-brandy mb-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] bg-pineTree/60 px-6 py-2 rounded-full"></h2>
+        
+        <div class="flex gap-16 items-center justify-center">
+            <!-- Gift Box 1: Adventure Book -->
+            <div id="gift1" onclick="openGift('book')" class="group cursor-pointer flex flex-col items-center transition-all transform hover:scale-105">
+                <div class="w-40 h-40 bg-kombuGreen border-4 border-dingley rounded-xl relative shadow-2xl flex items-center justify-center transition-all group-hover:shadow-[0_0_20px_#C4866D]">
+                    <!-- Pita Horizontal -->
+                    <div class="absolute inset-x-0 h-6 bg-paleCopper my-auto top-0 bottom-0"></div>
+                    <!-- Pita Vertikal -->
+                    <div class="absolute inset-y-0 w-6 bg-paleCopper mx-auto left-0 right-0"></div>
+                    <!-- Ikatan Pita Atas -->
+                    <div class="absolute -top-5 w-10 h-6 bg-paleCopper rounded-full border-2 border-pineTree"></div>
+                    <span class="z-10 text-4xl group-hover:animate-bounce">📖</span>
+                </div>
+                <span class="mt-4 bg-pineTree text-brandy px-4 py-1.5 rounded-lg border border-paleCopper font-medium text-sm shadow-md">Open the adventure book</span>
+            </div>
+
+            <!-- Gift Box 2: Love Letter -->
+            <div id="gift2" onclick="openGift('letter')" class="group cursor-pointer flex flex-col items-center transition-all transform hover:scale-105">
+                <div class="w-40 h-40 bg-kombuGreen border-4 border-dingley rounded-xl relative shadow-2xl flex items-center justify-center transition-all group-hover:shadow-[0_0_20px_#C4866D]">
+                    <!-- Pita Horizontal -->
+                    <div class="absolute inset-x-0 h-6 bg-paleCopper my-auto top-0 bottom-0"></div>
+                    <!-- Pita Vertikal -->
+                    <div class="absolute inset-y-0 w-6 bg-paleCopper mx-auto left-0 right-0"></div>
+                    <!-- Ikatan Pita Atas -->
+                    <div class="absolute -top-5 w-10 h-6 bg-paleCopper rounded-full border-2 border-pineTree"></div>
+                    <span class="z-10 text-4xl group-hover:animate-bounce">💌</span>
+                </div>
+                <span class="mt-4 bg-pineTree text-brandy px-4 py-1.5 rounded-lg border border-paleCopper font-medium text-sm shadow-md">Open the love letter</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 3: ADVENTURE BOOK CONTAINER -->
+    <div id="stageBook" class="hidden fixed inset-0 flex-col items-center justify-center bg-black/60 backdrop-blur-sm z-30">
+        <div class="book-container flex items-center justify-center mb-6">
+            <div class="book" id="myBook">
+                
+                <!-- Lembar 1: Cover Depan & Halaman 1 -->
+                <div class="page" style="z-index: 7;">
+                    <div class="page-front" style="background-image: url('https://files.catbox.moe/oxxsns.png');"></div>
+                    <div class="page-back" style="background-image: url('https://files.catbox.moe/0brdv7.png');"></div>
+                </div>
+
+                <!-- Lembar 2: Halaman 2 & Halaman 3 -->
+                <div class="page" style="z-index: 6;">
+                    <div class="page-front" style="background-image: url('https://files.catbox.moe/3v0dqp.png');"></div>
+                    <div class="page-back" style="background-image: url('https://files.catbox.moe/czepat.png');"></div>
+                </div>
+
+                <!-- Lembar 3: Halaman 4 & Halaman 5 -->
+                <div class="page" style="z-index: 5;">
+                    <div class="page-front" style="background-image: url('https://files.catbox.moe/kviy3a.png');"></div>
+                    <div class="page-back" style="background-image: url('https://files.catbox.moe/js6ozl.png');"></div>
+                </div>
+
+                <!-- Lembar 4: Halaman 6 & Halaman 7 -->
+                <div class="page" style="z-index: 4;">
+                    <div class="page-front" style="background-image: url('https://files.catbox.moe/ne3fsg.png');"></div>
+                    <div class="page-back" style="background-image: url('https://files.catbox.moe/kjbj8h.png');"></div>
+                </div>
+
+                <!-- Lembar 5: Halaman 8 & Halaman 9 -->
+                <div class="page" style="z-index: 3;">
+                    <div class="page-front" style="background-image: url('https://files.catbox.moe/hngimp.png');"></div>
+                    <div class="page-back" style="background-image: url('https://files.catbox.moe/yv8v5r.png');"></div>
+                </div>
+
+                <!-- Lembar 6: Halaman 10 & Cover Belakang -->
+                <div class="page" style="z-index: 2;">
+                    <div class="page-front" style="background-image: url('https://files.catbox.moe/8x4hei.png');"></div>
+                    <div class="page-back" style="background-image: url('https://files.catbox.moe/djhjkw.png');"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Kontrol Navigasi Buku -->
+        <div class="flex gap-4 items-center z-50">
+            <button onclick="prevPage()" class="bg-paleCopper hover:bg-dingley text-pineTree font-bold px-4 py-2 rounded-xl text-sm shadow-md disabled:opacity-40 transition-all" id="prevBtn" disabled>◀ Prev</button>
+
+Next ▶
+Back to Menu
+
+
+
+
+Back to Menu
+
+
+let userName = "";
+const audio = document.getElementById('backsound');
+const pages = document.querySelectorAll('.page');
+let currentPage = 0;
+const totalPages = pages.length;
+// 1. Logika Musik
+function toggleMusic() {
+if (audio.paused) {
+audio.play().catch(e => console.log("User gesture required"));
+document.getElementById('musicText').innerText = "Pause Musik";
+} else {
+audio.pause();
+document.getElementById('musicText').innerText = "Putar Musik";
+}
+}
+// 2. Kirim Nama & Pindah Ke Menu Utama
+function submitName() {
+const input = document.getElementById('inputName').value.trim();
+userName = input ? input : "My Love";
+// Set pesan sambutan personal
+document.getElementById('welcomeText').innerText = This little adventure is for you, ${userName} ✨;
+// Efek Transisi Pop Up Menghilang
+const stageName = document.getElementById('stageName');
+stageName.style.transform = 'scale(0)';
+setTimeout(() => {
+stageName.classList.add('hidden');
+const stageMenu = document.getElementById('stageMenu');
+stageMenu.classList.remove('hidden');
+stageMenu.classList.add('flex');
+// Putar musik otomatis setelah aksi pertama user
+audio.play().then(() => {
+document.getElementById('musicText').innerText = "Pause Musik";
+}).catch(e => console.log("Autoplay blocked"));
+}, 500);
+}
+// 3. Animasi Buka Kotak Kado & Masuk Konten
+function openGift(type) {
+// Kita sembunyikan menu utama
+document.getElementById('stageMenu').classList.replace('flex', 'hidden');
+if (type === 'book') {
+document.getElementById('stageBook').classList.replace('hidden', 'flex');
+resetBook();
+} else if (type === 'letter') {
+document.getElementById('stageLetter').classList.replace('hidden', 'flex');
+// Auto reset scroll ke atas setiap kali surat dibuka
+document.querySelector('.custom-scroll').scrollTop = 0;
+}
+}
+// 4. Mekanisme Membalik Buku (Flip Book Logic)
+function updateBookNavigation() {
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const backMenuBtn = document.getElementById('backMenuBtn1');
+// Kontrol tombol prev
+prevBtn.disabled = currentPage === 0;
+// Jika sampai di ujung cover belakang
+if (currentPage === totalPages) {
+nextBtn.classList.add('hidden');
+backMenuBtn.classList.remove('hidden');
+} else {
+nextBtn.classList.remove('hidden');
+backMenuBtn.classList.add('hidden');
+}
+}
+function nextPage() {
+if (currentPage < totalPages) {
+pages[currentPage].classList.add('flipped');
+// Geser z-index ke belakang agar halaman berikutnya bisa disentuh/dilihat
+pages[currentPage].style.zIndex = 1;
+currentPage++;
+updateBookNavigation();
+}
+}
+function prevPage() {
+if (currentPage > 0) {
+currentPage--;
+pages[currentPage].classList.remove('flipped');
+// Kembalikan susunan z-index sesuai urutan aslinya
+pages[currentPage].style.zIndex = totalPages + 1 - currentPage;
+updateBookNavigation();
+}
+}
+function resetBook() {
+currentPage = 0;
+pages.forEach((page, index) => {
+page.classList.remove('flipped');
+page.style.zIndex = totalPages + 1 - index;
+});
+updateBookNavigation();
+}
+// 5. Kembali ke Menu Utama
+function backToMenu() {
+document.getElementById('stageBook').classList.replace('flex', 'hidden');
+document.getElementById('stageLetter').classList.replace('flex', 'hidden');
+const stageMenu = document.getElementById('stageMenu');
+stageMenu.classList.replace('hidden', 'flex');
+}
